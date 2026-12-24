@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>TwoStangers - Meet New People</title>
 
@@ -195,54 +195,54 @@
     </main>
 
 
-    <!-- Chat Window -->
-    <section class="chat-section" id="chatSection" style="display: none;">
+<!-- Chat Window -->
+<section class="chat-section" id="chatSection" style="display: none;">
 
-        <div class="chat-container">
+    <div class="chat-container">
 
-            <div class="chat-header">
-                <div>
-                    <h2>💬 Stranger Chat</h2>
-                    <p id="chatStatus">Connecting...</p>
-                </div>
-
-                <div class="chat-header-buttons">
-                    <button id="reportButton" class="report-button" title="Report this stranger">
-                        ⚠ Report
-                    </button>
-
-                    <button id="nextChat" class="next-button">
-                        Next Stranger →
-                    </button>
-                </div>
+        <div class="chat-header">
+            <div>
+                <h2>💬 Stranger Chat</h2>
+                <p id="chatStatus">Connecting...</p>
             </div>
 
-            <div class="chat-messages" id="chatMessages">
-                <div class="system-message">
-                    Welcome to TwoStangers!
-                </div>
+            <div class="chat-header-buttons">
+                <button id="reportButton" class="report-button" title="Report this stranger">
+                    ⚠ Report
+                </button>
             </div>
-
-            <div class="chat-input-area">
-    <button id="imageButton" class="image-button" title="Send image">📷</button>
-    <input type="file" id="imageInput" accept="image/*" style="display: none;">
-
-    <input
-        type="text"
-        id="messageInput"
-        placeholder="Type your message..."
-        maxlength="2000"
-        autocomplete="off"
-    >
-
-    <button id="sendMessage">
-        Send
-    </button>
-</div>
-
         </div>
 
-    </section>
+        <div class="chat-messages" id="chatMessages">
+            <div class="system-message">
+                Welcome to TwoStangers!
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <button id="imageButton" class="image-button" title="Send image">📷</button>
+            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Type your message..."
+                maxlength="2000"
+                autocomplete="off"
+            >
+
+            <button id="sendMessage">
+                Send
+            </button>
+
+            <button id="nextChat" class="next-button">
+                Next →
+            </button>
+        </div>
+
+    </div>
+
+</section>
 
 
     <!-- Footer -->

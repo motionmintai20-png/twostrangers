@@ -1071,3 +1071,343 @@ body.light-mode .image-button {
         flex-shrink: 0;
     }
 }
+/* =========================
+   Mobile Friendly Interface
+========================= */
+
+@media (max-width: 768px) {
+
+    /* Navbar */
+    .navbar {
+        height: 64px;
+        padding: 0 16px;
+    }
+
+    .logo {
+        font-size: 18px;
+        gap: 8px;
+    }
+
+    .logo-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+    }
+
+    /* Hero */
+    .hero {
+        padding: 40px 14px 50px;
+    }
+
+    .hero-badge {
+        font-size: 11px;
+        padding: 8px 14px;
+        margin-bottom: 18px;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+        letter-spacing: -1px;
+    }
+
+    .hero-description {
+        font-size: 14px;
+        margin: 16px auto 24px;
+        padding: 0 6px;
+    }
+
+    /* Chat Card (Homepage) */
+    .chat-card {
+        padding: 18px 16px;
+        border-radius: 18px;
+    }
+
+    .input-group select {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .start-button {
+        padding: 15px;
+        font-size: 14px;
+    }
+
+    /* Stats */
+    .stats {
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 35px;
+    }
+
+    .stat-item h3 {
+        font-size: 18px;
+    }
+
+    .stat-item p {
+        font-size: 11px;
+    }
+
+    /* Chat Window Container */
+    .chat-section {
+        padding: 15px 10px 40px;
+    }
+
+    .chat-container {
+        width: 100%;
+        height: 78vh;
+        height: 78dvh; /* মোবাইল ব্রাউজারের অ্যাড্রেস বার অনুযায়ী ঠিক থাকবে */
+        min-height: 460px;
+        border-radius: 16px;
+    }
+
+    /* Chat Header */
+    .chat-header {
+        padding: 12px 14px;
+        gap: 8px;
+    }
+
+    .chat-header h2 {
+        font-size: 15px;
+        white-space: nowrap;
+        margin-bottom: 2px;
+    }
+
+    .chat-header p {
+        font-size: 11px;
+    }
+
+    .chat-header-buttons {
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .report-button,
+    .next-button {
+        padding: 7px 10px;
+        font-size: 11px;
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+
+    /* Messages */
+    .chat-messages {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .chat-message {
+        max-width: 86%;
+        padding: 10px 13px;
+        font-size: 13.5px;
+    }
+
+    .system-message {
+        font-size: 11px;
+        padding: 8px 12px;
+        max-width: 92%;
+    }
+
+    /* Input Bar — যাতে Send বাটন না কাটে */
+    .chat-input-area {
+        padding: 10px;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .image-button {
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        flex-shrink: 0;
+        border-radius: 10px;
+    }
+
+    .chat-input-area input {
+        flex: 1 1 auto;
+        min-width: 0; /* সবচেয়ে গুরুত্বপূর্ণ — এটা না থাকলে Send বাটন বেরিয়ে যায় */
+        width: 100%;
+        padding: 11px 12px;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+
+    #sendMessage {
+        flex-shrink: 0;
+        padding: 11px 14px;
+        font-size: 13px;
+        border-radius: 10px;
+        height: 42px;
+        white-space: nowrap;
+    }
+
+    /* Footer */
+    footer {
+        padding: 30px 15px;
+    }
+
+    /* Lightbox */
+    .lightbox-content img {
+        max-width: 94vw;
+        max-height: 70vh;
+    }
+}
+
+/* খুব ছোট ফোনের জন্য (360px এর নিচে) */
+@media (max-width: 380px) {
+    .chat-header h2 {
+        font-size: 14px;
+    }
+
+    .report-button,
+    .next-button {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    #sendMessage {
+        padding: 10px 11px;
+        font-size: 12px;
+    }
+}
+/* =========================
+   Next Stranger Button — Bigger & Red
+========================= */
+
+.next-button {
+    padding: 12px 22px;          /* আগের চেয়ে বড় */
+    font-size: 14px;             /* লেখা বড় */
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, #ef4444, #dc2626); /* লাল গ্রেডিয়েন্ট */
+    border: 1px solid rgba(255, 120, 120, 0.45);
+    border-radius: 11px;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.next-button:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    border-color: rgba(255, 150, 150, 0.7);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.5);
+}
+
+.next-button:active {
+    transform: scale(0.97);
+}
+
+/* মোবাইলে যেন আগের মতো ছোট না হয়ে যায় */
+@media (max-width: 768px) {
+    .next-button {
+        padding: 10px 16px;
+        font-size: 13px;
+        border-radius: 10px;
+    }
+
+    .chat-header-buttons {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 380px) {
+    .next-button {
+        padding: 9px 14px;
+        font-size: 12px;
+    }
+}
+/* =========================
+   Next Stranger next to Send
+========================= */
+
+.chat-input-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 18px;
+}
+
+.chat-input-area input[type="text"] {
+    flex: 1 1 auto;
+    min-width: 0; /* যাতে ছোট স্ক্রিনে বাটন কেটে না যায় */
+}
+
+.chat-input-area .next-button {
+    padding: 13px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: 1px solid rgba(255, 120, 120, 0.45);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: 0.25s ease;
+}
+
+.chat-input-area .next-button:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.5);
+}
+
+.chat-input-area .next-button:active {
+    transform: scale(0.97);
+}
+
+/* মোবাইলে ৪টা এলিমেন্ট সুন্দরভাবে আঁটানোর জন্য */
+@media (max-width: 768px) {
+    .chat-input-area {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    .image-button {
+        width: 38px;
+        height: 40px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .chat-input-area input[type="text"] {
+        padding: 10px 10px;
+        font-size: 13px;
+        height: 40px;
+    }
+
+    #sendMessage {
+        padding: 0 12px;
+        height: 40px;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
+    .chat-input-area .next-button {
+        padding: 0 12px;
+        height: 40px;
+        font-size: 11.5px;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 380px) {
+    #sendMessage {
+        padding: 0 10px;
+        font-size: 11.5px;
+    }
+
+    .chat-input-area .next-button {
+        padding: 0 10px;
+        font-size: 11px;
+    }
+}
