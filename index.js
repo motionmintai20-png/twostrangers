@@ -68,10 +68,16 @@ io.on("connection", (socket) => {
         matching.sendTyping(socket, io);
     });
 
-    // Report
+    // Report / Block
     socket.on("report-stranger", () => {
         matching.blockUser(socket.id, io);
         socket.emit("reported");
+    });
+
+    // ✅ নতুন যোগ করা হয়েছে: Leave Chat (Back button)
+    socket.on("leave-chat", () => {
+        matching.disconnectChat(socket.id, io);
+        socket.emit("left-chat");
     });
 
     // Disconnect
