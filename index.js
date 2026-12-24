@@ -10,7 +10,14 @@ const app = express();
 const server = http.createServer(app);
 
 const io = new Server(server, {
-    maxHttpBufferSize: 5e6 // 5MB — ছবির জন্য
+    maxHttpBufferSize: 5e6, // 5MB — ছবির জন্য
+    cors: {
+        origin: "*",
+        methods: ["GET", "POST"]
+    },
+    transports: ["websocket", "polling"],
+    pingTimeout: 60000,
+    pingInterval: 25000
 });
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -18,7 +25,6 @@ app.use(express.static(path.join(__dirname, "public")));
 let onlineUsers = 0;
 
 io.on("connection", (socket) => {
-
     onlineUsers++;
     io.emit("online-count", onlineUsers);
     console.log("Connected:", socket.id);
@@ -54,13 +60,23 @@ io.on("connection", (socket) => {
     });
 
     // Send Message
-    socket.on("send-message", (message) => {
-        matching.sendMessage(socket, message, io);
+    socket.on("send-message", (payload) => {
+        matching.sendMessage(socket, payload, io);
+    });
+
+    // Edit Message
+    socket.on("edit-message", (payload) => {
+        matching.editMessage(socket, payload, io);
+    });
+
+    // Unsend Message
+    socket.on("unsend-message", (payload) => {
+        matching.unsendMessage(socket, payload, io);
     });
 
     // Send Image
-    socket.on("send-image", (dataUrl) => {
-        matching.sendImage(socket, dataUrl, io);
+    socket.on("send-image", (payload) => {
+        matching.sendImage(socket, payload, io);
     });
 
     // Typing
@@ -68,13 +84,13 @@ io.on("connection", (socket) => {
         matching.sendTyping(socket, io);
     });
 
-    // Report / Block
+    // Report
     socket.on("report-stranger", () => {
         matching.blockUser(socket.id, io);
         socket.emit("reported");
     });
 
-    // ✅ নতুন যোগ করা হয়েছে: Leave Chat (Back button)
+    // Leave Chat
     socket.on("leave-chat", () => {
         matching.disconnectChat(socket.id, io);
         socket.emit("left-chat");

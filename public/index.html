@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>TwoStangers - Meet New People</title>
-
     <meta name="description" content="Meet strangers from around the world. Connect anonymously and make new connections through random text chat.">
-
     <link rel="stylesheet" href="css/style.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -17,7 +14,6 @@
 
     <!-- Navbar -->
     <header class="navbar">
-
         <div class="logo">
             <span class="logo-icon">T</span>
             <span>TwoStangers<span class="logo-dot">.</span></span>
@@ -29,18 +25,14 @@
             <a href="#features">Features</a>
         </nav>
 
-        <button class="theme-button" id="themeToggle" aria-label="Toggle theme">
-            ☾
+        <button class="theme-button" id="themeToggle" title="Change Theme">
+            🌙
         </button>
-
     </header>
-
 
     <!-- Main Section -->
     <main id="home">
-
         <section class="hero">
-
             <div class="hero-badge">
                 <span class="online-dot"></span>
                 Meet people from everywhere
@@ -57,26 +49,20 @@
                 new connections anonymously.
             </p>
 
-
             <!-- Chat Card -->
             <div class="chat-card">
-
                 <div class="card-header">
                     <div>
                         <h2>Start Your Conversation</h2>
                         <p>No account needed. Just connect.</p>
                     </div>
-
-                    <span class="live-badge">
-                        ● LIVE
-                    </span>
+                    <span class="live-badge">● LIVE</span>
                 </div>
 
-                <!-- Collapsible Filters for Mobile-Friendly UI -->
+                <!-- Filters -->
                 <details class="filters-details" open>
                     <summary>⚙ Filters (Country, Gender, Interest)</summary>
 
-                    <!-- Country Selection -->
                     <div class="input-group">
                         <label for="country">Your Country</label>
                         <select id="country">
@@ -84,7 +70,6 @@
                         </select>
                     </div>
 
-                    <!-- Your Gender -->
                     <div class="input-group">
                         <label for="myGender">Your Gender</label>
                         <select id="myGender">
@@ -94,7 +79,6 @@
                         </select>
                     </div>
 
-                    <!-- Connect With (Gender Preference) -->
                     <div class="input-group">
                         <label for="gender">Connect With</label>
                         <select id="gender">
@@ -104,7 +88,6 @@
                         </select>
                     </div>
 
-                    <!-- Interests -->
                     <div class="input-group">
                         <label for="interest">Your Interest</label>
                         <select id="interest">
@@ -119,99 +102,73 @@
                     </div>
                 </details>
 
-
-                <!-- Start Button -->
                 <button class="start-button" id="startChat">
                     <span>Start Random Chat</span>
                     <span class="arrow">→</span>
                 </button>
 
-                <p class="privacy-note">
-                    🔒 Your privacy matters. Stay anonymous.
-                </p>
-
+                <p class="privacy-note">🔒 Your privacy matters. Stay anonymous.</p>
             </div>
-
 
             <!-- Statistics -->
             <div class="stats">
-
                 <div class="stat-item">
                     <h3 id="onlineCount">0</h3>
                     <p>Online Now</p>
                 </div>
-
                 <div class="stat-divider"></div>
-
                 <div class="stat-item">
                     <h3>24/7</h3>
                     <p>Always Available</p>
                 </div>
-
                 <div class="stat-divider"></div>
-
                 <div class="stat-item">
                     <h3>100%</h3>
                     <p>Anonymous</p>
                 </div>
-
             </div>
-
         </section>
-
 
         <!-- Features -->
         <section class="features" id="features">
-
             <div class="section-heading">
                 <span>WHY TWOSTANGERS?</span>
                 <h2>Simple. Private. Connected.</h2>
             </div>
 
             <div class="feature-grid">
-
                 <div class="feature-box">
                     <div class="feature-icon">💬</div>
                     <h3>Instant Text Chat</h3>
                     <p>Start conversations with random people instantly.</p>
                 </div>
-
                 <div class="feature-box">
-                    <div class="feature-icon">🌍</div>
-                    <h3>Worldwide Connections</h3>
-                    <p>Meet people from different countries and cultures.</p>
+                    <div class="feature-icon">✏️</div>
+                    <h3>Edit & Unsend</h3>
+                    <p>Made a typo or regret a message? Edit or unsend it anytime.</p>
                 </div>
-
                 <div class="feature-box">
                     <div class="feature-icon">🔒</div>
                     <h3>Anonymous Chat</h3>
                     <p>Enjoy conversations without creating an account.</p>
                 </div>
-
             </div>
-
         </section>
-
     </main>
-
 
     <!-- Chat Window -->
     <section class="chat-section" id="chatSection" style="display: none;">
-
         <div class="chat-container">
-
             <div class="chat-header">
-                <div>
-                    <h2>💬 Stranger Chat</h2>
-                    <p id="chatStatus">Connecting...</p>
+                <div class="chat-header-left">
+                    <button id="exitChatButton" class="exit-button" title="Leave chat">←</button>
+                    <div>
+                        <h2>💬 Stranger Chat</h2>
+                        <p id="chatStatus">Connecting...</p>
+                    </div>
                 </div>
 
                 <div class="chat-header-buttons">
-                    <!-- Mobile Back / Leave Chat Button -->
-                    <button id="exitChatButton" class="exit-button" title="Leave chat">
-                        ←
-                    </button>
-
                     <button id="reportButton" class="report-button" title="Report this stranger">
                         ⚠ Report
                     </button>
@@ -219,9 +176,7 @@
             </div>
 
             <div class="chat-messages" id="chatMessages">
-                <div class="system-message">
-                    Welcome to TwoStangers!
-                </div>
+                <div class="system-message">Welcome to TwoStangers!</div>
             </div>
 
             <div class="chat-input-area">
@@ -236,35 +191,19 @@
                     autocomplete="off"
                 >
 
-                <button id="sendMessage">
-                    Send
-                </button>
+                <button id="sendMessage">Send</button>
 
-                <button id="nextChat" class="next-button">
-                    Next →
-                </button>
+                <button id="nextChat" class="next-button">Next →</button>
             </div>
-
         </div>
-
     </section>
-
 
     <!-- Footer -->
     <footer id="about">
-
-        <div class="footer-logo">
-            TwoStangers<span>.</span>
-        </div>
-
+        <div class="footer-logo">TwoStangers<span>.</span></div>
         <p>Meet Strangers. Make Connections.</p>
-
-        <p class="copyright">
-            © 2026 TwoStangers. All rights reserved.
-        </p>
-
+        <p class="copyright">© 2026 TwoStangers. All rights reserved.</p>
     </footer>
-
 
     <!-- Image Lightbox -->
     <div class="lightbox" id="imageLightbox">
@@ -273,16 +212,25 @@
                 <a id="downloadImageBtn" class="lightbox-btn download-btn" download="twostangers-image.png">
                     ⬇ Download
                 </a>
-                <button id="closeLightboxBtn" class="lightbox-btn close-btn" title="Close">
-                    ✕
-                </button>
+                <button id="closeLightboxBtn" class="lightbox-btn close-btn" title="Close">✕</button>
             </div>
             <img id="lightboxImage" src="" alt="Enlarged image">
         </div>
     </div>
 
+    <!-- Edit Message Modal -->
+    <div class="edit-modal" id="editModal">
+        <div class="edit-modal-box">
+            <h3>Edit Message</h3>
+            <input type="text" id="editMessageInput" maxlength="2000" placeholder="Edit your message...">
+            <div class="edit-modal-actions">
+                <button id="cancelEditBtn" class="modal-btn cancel">Cancel</button>
+                <button id="saveEditBtn" class="modal-btn save">Save</button>
+            </div>
+        </div>
+    </div>
+
     <script src="/socket.io/socket.io.js"></script>
     <script src="js/app.js"></script>
-
 </body>
 </html>

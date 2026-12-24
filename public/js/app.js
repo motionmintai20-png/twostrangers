@@ -1,15 +1,36 @@
 // TwoStangers Frontend
 
-const socket = io();
+// Render / Localhost Socket Connection Fix
+const socket = io({
+    transports: ["websocket", "polling"],
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 5000,
+    timeout: 20000
+});
 
-// ---------- Theme Toggle ----------
+// ---------- Theme Switcher (3 Themes) ----------
 const themeToggle = document.getElementById("themeToggle");
-let lightMode = false;
+const THEMES = ["dark", "light", "aurora"];
+const THEME_ICONS = { dark: "🌙", light: "☀️", aurora: "⚡" };
+
+let currentTheme = localStorage.getItem("ts_theme") || "dark";
+
+function applyTheme(theme) {
+    document.body.classList.remove("theme-light", "theme-aurora");
+    if (theme === "light") document.body.classList.add("theme-light");
+    if (theme === "aurora") document.body.classList.add("theme-aurora");
+    themeToggle.textContent = THEME_ICONS[theme] || "🌙";
+    localStorage.setItem("ts_theme", theme);
+}
+
+applyTheme(currentTheme);
 
 themeToggle.addEventListener("click", () => {
-    lightMode = !lightMode;
-    document.body.classList.toggle("light-mode", lightMode);
-    themeToggle.textContent = lightMode ? "☀" : "☾";
+    const idx = THEMES.indexOf(currentTheme);
+    currentTheme = THEMES[(idx + 1) % THEMES.length];
+    applyTheme(currentTheme);
 });
 
 // ---------- Elements ----------
@@ -23,16 +44,56 @@ const chatStatus    = document.getElementById("chatStatus");
 const reportButton  = document.getElementById("reportButton");
 const imageButton   = document.getElementById("imageButton");
 const imageInput    = document.getElementById("imageInput");
+const exitChatBtn   = document.getElementById("exitChatButton");
 
-// Lightbox elements
+// Lightbox
 const imageLightbox    = document.getElementById("imageLightbox");
 const lightboxImage    = document.getElementById("lightboxImage");
 const closeLightboxBtn = document.getElementById("closeLightboxBtn");
 const downloadImageBtn = document.getElementById("downloadImageBtn");
 
+// Edit Modal
+const editModal        = document.getElementById("editModal");
+const editMessageInput = document.getElementById("editMessageInput");
+const cancelEditBtn    = document.getElementById("cancelEditBtn");
+const saveEditBtn      = document.getElementById("saveEditBtn");
+
+let editingMessageId = null;
+
+// ---------- Helpers ----------
+function getPreferences() {
+    return {
+        country:  document.getElementById("country")?.value  || "any",
+        gender:   document.getElementById("gender")?.value   || "any",
+        myGender: document.getElementById("myGender")?.value || "any",
+        interest: document.getElementById("interest")?.value || "any"
+    };
+}
+
+function openChatUI() {
+    chatSection.style.display = "flex";
+    document.body.classList.add("chat-open");
+}
+
+function closeChatUI() {
+    chatSection.style.display = "none";
+    document.body.classList.remove("chat-open");
+}
+function setChatControls({ input, send, image, report }) {
+    if (messageInput) messageInput.disabled = input;
+    if (sendButton)   sendButton.disabled = send;
+    if (imageButton)  imageButton.disabled = image;
+    if (reportButton) reportButton.disabled = report;
+}
+
+function generateId(prefix = "m") {
+    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
 // ---------- Online Count ----------
 socket.on("online-count", (count) => {
-    document.getElementById("onlineCount").textContent = count;
+    const el = document.getElementById("onlineCount");
+    if (el) el.textContent = count;
 });
 
 socket.on("connect", () => console.log("Connected to TwoStangers Server"));
@@ -40,17 +101,12 @@ socket.on("disconnect", () => console.log("Disconnected from server"));
 
 // ---------- Start Chat ----------
 startButton.addEventListener("click", () => {
-    const country  = document.getElementById("country").value;
-    const gender   = document.getElementById("gender").value;
-    const myGender = document.getElementById("myGender").value;
-    const interest = document.getElementById("interest").value;
-
     if (!socket.connected) {
-        alert("Server connection unavailable. Please try again.");
+        alert("Server connection unavailable. Please wait a moment and try again.");
         return;
     }
 
-    socket.emit("find-stranger", { country, gender, myGender, interest });
+    socket.emit("find-stranger", getPreferences());
     startButton.disabled = true;
     startButton.querySelector("span").textContent = "Searching...";
 });
@@ -58,30 +114,34 @@ startButton.addEventListener("click", () => {
 // ---------- Searching ----------
 socket.on("searching", () => {
     startButton.querySelector("span").textContent = "Finding Stranger...";
-    chatSection.style.display = "block";
-    chatSection.scrollIntoView({ behavior: "smooth" });
+    openChatUI();
+
     chatStatus.textContent = "Searching for a stranger...";
     chatMessages.innerHTML = `<div class="system-message">Searching for a stranger...</div>`;
-    messageInput.disabled = true;
-    sendButton.disabled = true;
+
+    setChatControls({ input: true, send: true, image: true, report: true });
 });
 
-// ---------- Search Error (rate limit / others) ----------
+// ---------- Search Error ----------
 socket.on("search-error", (message) => {
     alert(message || "Could not search right now.");
     startButton.disabled = false;
     startButton.querySelector("span").textContent = "Start Random Chat";
     chatStatus.textContent = "Not connected";
+    closeChatUI();
 });
 
 // ---------- Matched ----------
 socket.on("matched", () => {
-    chatSection.style.display = "block";
+    openChatUI();
     chatStatus.textContent = "Connected to a stranger";
     chatMessages.innerHTML = `<div class="system-message">You are now connected. Say hi! 👋</div>`;
-    messageInput.disabled = false;
-    sendButton.disabled = false;
-    messageInput.focus();
+
+    setChatControls({ input: false, send: false, image: false, report: false });
+
+    if (window.innerWidth > 768) {
+        messageInput.focus();
+    }
 
     startButton.disabled = false;
     startButton.querySelector("span").textContent = "Start Random Chat";
@@ -89,18 +149,35 @@ socket.on("matched", () => {
 
 // ---------- Receive Message ----------
 socket.on("receive-message", (data) => {
-    addMessage(data.text, "stranger", data.time);
+    addMessage(data.text, "stranger", data.time, data.id);
+});
+
+// ---------- Message Edited ----------
+socket.on("message-edited", (data) => {
+    updateMessageText(data.id, data.newText, true);
+});
+
+socket.on("message-edit-confirmed", (data) => {
+    updateMessageText(data.id, data.newText, true);
+});
+
+// ---------- Message Unsent ----------
+socket.on("message-unsent", (data) => {
+    markMessageUnsent(data.id);
+});
+
+socket.on("message-unsend-confirmed", (data) => {
+    markMessageUnsent(data.id);
 });
 
 // ---------- Stranger Disconnected ----------
 socket.on("stranger-disconnected", () => {
     chatStatus.textContent = "Stranger disconnected";
-    chatMessages.innerHTML += `<div class="system-message">The stranger has left. Click "Next Stranger" to find someone new.</div>`;
-    messageInput.disabled = true;
-    sendButton.disabled = true;
+    chatMessages.innerHTML += `<div class="system-message">The stranger has left. Tap "Next →" to find someone new.</div>`;
+    setChatControls({ input: true, send: true, image: true, report: true });
 });
 
-// ---------- Send Message (with client cooldown) ----------
+// ---------- Send Message ----------
 let sendCooldown = false;
 
 function sendMessage() {
@@ -109,19 +186,19 @@ function sendMessage() {
     const text = messageInput.value.trim();
     if (!text || !socket.connected) return;
 
-    socket.emit("send-message", text);
-    addMessage(text, "me");
+    const id = generateId("m");
+    socket.emit("send-message", { id, text });
+    addMessage(text, "me", new Date().toISOString(), id);
     messageInput.value = "";
-    messageInput.focus();
+
+    if (window.innerWidth > 768) messageInput.focus();
 
     sendCooldown = true;
     sendButton.disabled = true;
     setTimeout(() => {
         sendCooldown = false;
-        if (!messageInput.disabled) {
-            sendButton.disabled = false;
-        }
-    }, 500);
+        if (!messageInput.disabled) sendButton.disabled = false;
+    }, 450);
 }
 
 sendButton.addEventListener("click", sendMessage);
@@ -134,16 +211,28 @@ messageInput.addEventListener("keydown", (e) => {
 
 // ---------- Next Stranger ----------
 nextButton.addEventListener("click", () => {
-    const country  = document.getElementById("country").value;
-    const gender   = document.getElementById("gender").value;
-    const myGender = document.getElementById("myGender").value;
-    const interest = document.getElementById("interest").value;
+    if (!socket.connected) return;
 
-    socket.emit("next-stranger", { country, gender, myGender, interest });
+    socket.emit("next-stranger", getPreferences());
+    openChatUI();
+
     chatStatus.textContent = "Searching...";
     chatMessages.innerHTML = `<div class="system-message">Searching for a new stranger...</div>`;
-    messageInput.disabled = true;
-    sendButton.disabled = true;
+    setChatControls({ input: true, send: true, image: true, report: true });
+});
+
+// ---------- Exit / Back ----------
+if (exitChatBtn) {
+    exitChatBtn.addEventListener("click", () => {
+        socket.emit("leave-chat");
+        closeChatUI();
+        startButton.disabled = false;
+        startButton.querySelector("span").textContent = "Start Random Chat";
+    });
+}
+
+socket.on("left-chat", () => {
+    closeChatUI();
 });
 
 // ---------- Typing Indicator ----------
@@ -151,16 +240,13 @@ let typingTimeout = null;
 
 messageInput.addEventListener("input", () => {
     if (!socket.connected || messageInput.disabled) return;
-
     socket.emit("typing");
-
     clearTimeout(typingTimeout);
-    typingTimeout = setTimeout(() => {
-        // idle
-    }, 2000);
+    typingTimeout = setTimeout(() => {}, 2000);
 });
 
 socket.on("stranger-typing", () => {
+    if (messageInput.disabled) return;
     chatStatus.textContent = "Stranger is typing...";
     clearTimeout(window._typingReset);
     window._typingReset = setTimeout(() => {
@@ -171,6 +257,7 @@ socket.on("stranger-typing", () => {
 // ---------- Report / Block ----------
 if (reportButton) {
     reportButton.addEventListener("click", () => {
+        if (messageInput.disabled) return;
         const confirmReport = confirm(
             "Do you want to report and block this stranger? You won't be matched with them again."
         );
@@ -181,12 +268,11 @@ if (reportButton) {
 
 socket.on("reported", () => {
     chatStatus.textContent = "Stranger blocked";
-    chatMessages.innerHTML += `<div class="system-message">You reported and blocked this stranger. Click "Next Stranger" to continue.</div>`;
-    messageInput.disabled = true;
-    sendButton.disabled = true;
+    chatMessages.innerHTML += `<div class="system-message">You reported and blocked this stranger. Tap "Next →" to continue.</div>`;
+    setChatControls({ input: true, send: true, image: true, report: true });
 });
 
-// ---------- Rate Limited (server) ----------
+// ---------- Rate Limited ----------
 let lastRateLimitWarning = 0;
 
 socket.on("rate-limited", (data) => {
@@ -219,7 +305,6 @@ if (imageButton && imageInput) {
             alert("Only image files are allowed.");
             return;
         }
-
         if (file.size > MAX_IMAGE_SIZE) {
             alert("Image is too large. Maximum size is 2MB.");
             return;
@@ -230,8 +315,9 @@ if (imageButton && imageInput) {
             const dataUrl = reader.result;
             if (typeof dataUrl !== "string") return;
 
-            socket.emit("send-image", dataUrl);
-            addImageMessage(dataUrl, "me", new Date().toISOString());
+            const id = generateId("img");
+            socket.emit("send-image", { id, dataUrl });
+            addImageMessage(dataUrl, "me", new Date().toISOString(), id);
         };
         reader.onerror = () => alert("Failed to read image.");
         reader.readAsDataURL(file);
@@ -240,34 +326,183 @@ if (imageButton && imageInput) {
 
 socket.on("receive-image", (data) => {
     if (!data || typeof data.dataUrl !== "string") return;
-    addImageMessage(data.dataUrl, "stranger", data.time);
+    addImageMessage(data.dataUrl, "stranger", data.time, data.id);
 });
 
-// ---------- Add Image Message Helper ----------
-function addImageMessage(dataUrl, type, time) {
-    const div = document.createElement("div");
-    div.className = "chat-message " + type;
+// ---------- Message DOM Helpers ----------
+function createMessageWrapper(type, id) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "msg-wrapper " + type;
+    if (id) wrapper.dataset.id = id;
+    return wrapper;
+}
+
+function attachMessageActions(wrapper, id, type, isImage = false) {
+    if (type !== "me" || !id) return;
+
+    const actions = document.createElement("div");
+    actions.className = "msg-actions";
+
+    if (!isImage) {
+        const editBtn = document.createElement("button");
+        editBtn.className = "msg-action-btn";
+        editBtn.textContent = "✏️ Edit";
+        editBtn.addEventListener("click", () => openEditModal(id));
+        actions.appendChild(editBtn);
+    }
+
+    const unsendBtn = document.createElement("button");
+    unsendBtn.className = "msg-action-btn";
+    unsendBtn.textContent = "🗑️ Unsend";
+    unsendBtn.addEventListener("click", () => {
+        if (!confirm("Unsend this message?")) return;
+        socket.emit("unsend-message", { id });
+        markMessageUnsent(id);
+    });
+    actions.appendChild(unsendBtn);
+
+    wrapper.appendChild(actions);
+}
+
+function addMessage(text, type, time, id) {
+    const wrapper = createMessageWrapper(type, id);
+
+    const bubble = document.createElement("div");
+    bubble.className = "chat-message";
+    bubble.dataset.text = text;
+
+    const content = document.createElement("span");
+    content.className = "msg-text";
+    content.textContent = text;
+    bubble.appendChild(content);
+
+    const span = document.createElement("span");
+    span.className = "message-time";
+    const date = time ? new Date(time) : new Date();
+    span.textContent = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    bubble.appendChild(span);
+
+    wrapper.appendChild(bubble);
+    attachMessageActions(wrapper, id, type, false);
+
+    chatMessages.appendChild(wrapper);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function addImageMessage(dataUrl, type, time, id) {
+    const wrapper = createMessageWrapper(type, id);
+
+    const bubble = document.createElement("div");
+    bubble.className = "chat-message";
 
     const img = document.createElement("img");
     img.src = dataUrl;
     img.alt = "Shared image";
     img.loading = "lazy";
-    img.title = "Click to view full size";
+    img.title = "Tap to view full size";
     img.addEventListener("click", () => openLightbox(dataUrl));
 
     const span = document.createElement("span");
     span.className = "message-time";
     const date = time ? new Date(time) : new Date();
-    span.textContent = date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-    });
+    span.textContent = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-    div.appendChild(img);
-    div.appendChild(span);
-    chatMessages.appendChild(div);
+    bubble.appendChild(img);
+    bubble.appendChild(span);
+
+    wrapper.appendChild(bubble);
+    attachMessageActions(wrapper, id, type, true);
+
+    chatMessages.appendChild(wrapper);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
+
+function findMessageWrapper(id) {
+    return chatMessages.querySelector(`.msg-wrapper[data-id="${id}"]`);
+}
+
+function updateMessageText(id, newText, isEdited = true) {
+    const wrapper = findMessageWrapper(id);
+    if (!wrapper) return;
+
+    const bubble = wrapper.querySelector(".chat-message");
+    const textEl = wrapper.querySelector(".msg-text");
+
+    if (bubble && textEl) {
+        textEl.textContent = newText;
+        bubble.dataset.text = newText;
+        if (isEdited) bubble.classList.add("edited-tag");
+    }
+}
+
+function markMessageUnsent(id) {
+    const wrapper = findMessageWrapper(id);
+    if (!wrapper) return;
+
+    const bubble = wrapper.querySelector(".chat-message");
+    if (!bubble) return;
+
+    // remove existing actions so cannot edit/unsend twice
+    const oldActions = wrapper.querySelector(".msg-actions");
+    if (oldActions) oldActions.remove();
+
+    const hasImage = !!bubble.querySelector("img");
+    if (hasImage) {
+        bubble.innerHTML = "";
+    }
+
+    let textEl = bubble.querySelector(".msg-text");
+    if (!textEl) {
+        textEl = document.createElement("span");
+        textEl.className = "msg-text";
+        bubble.prepend(textEl);
+    }
+
+    textEl.textContent = "This message was unsent";
+    bubble.classList.add("unsent");
+    bubble.classList.remove("edited-tag");
+}
+
+// ---------- Edit Modal Logic ----------
+function openEditModal(id) {
+    const wrapper = findMessageWrapper(id);
+    if (!wrapper) return;
+
+    const bubble = wrapper.querySelector(".chat-message");
+    if (!bubble || bubble.classList.contains("unsent")) return;
+
+    editingMessageId = id;
+    editMessageInput.value = bubble.dataset.text || "";
+    editModal.classList.add("active");
+    editMessageInput.focus();
+}
+
+function closeEditModal() {
+    editingMessageId = null;
+    editModal.classList.remove("active");
+}
+
+cancelEditBtn.addEventListener("click", closeEditModal);
+
+saveEditBtn.addEventListener("click", () => {
+    const newText = editMessageInput.value.trim();
+    if (!editingMessageId || !newText) return;
+
+    socket.emit("edit-message", {
+        id: editingMessageId,
+        newText
+    });
+
+    closeEditModal();
+});
+
+editMessageInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        saveEditBtn.click();
+    }
+    if (e.key === "Escape") closeEditModal();
+});
 
 // ---------- Lightbox ----------
 function getImageExtension(dataUrl) {
@@ -300,9 +535,7 @@ function closeLightbox() {
     document.body.style.overflow = "";
 }
 
-if (closeLightboxBtn) {
-    closeLightboxBtn.addEventListener("click", closeLightbox);
-}
+if (closeLightboxBtn) closeLightboxBtn.addEventListener("click", closeLightbox);
 
 if (imageLightbox) {
     imageLightbox.addEventListener("click", (e) => {
@@ -315,28 +548,6 @@ document.addEventListener("keydown", (e) => {
         closeLightbox();
     }
 });
-
-// ---------- Add Message Helper ----------
-function addMessage(text, type, time) {
-    const div = document.createElement("div");
-    div.className = "chat-message " + type;
-
-    const p = document.createElement("div");
-    p.textContent = text;
-
-    const span = document.createElement("span");
-    span.className = "message-time";
-    const date = time ? new Date(time) : new Date();
-    span.textContent = date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-    });
-
-    div.appendChild(p);
-    div.appendChild(span);
-    chatMessages.appendChild(div);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-}
 
 // ---------- Populate All Countries ----------
 const countrySelect = document.getElementById("country");
