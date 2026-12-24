@@ -10,7 +10,7 @@ const app = express();
 const server = http.createServer(app);
 
 const io = new Server(server, {
-    maxHttpBufferSize: 5e6, // 5MB — ছবির জন্য
+    maxHttpBufferSize: 1.5e7, // 15MB — বড় ছবির Base64 এবং বাফারের জন্য
     cors: {
         origin: "*",
         methods: ["GET", "POST"]

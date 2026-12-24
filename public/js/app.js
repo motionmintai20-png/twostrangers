@@ -288,7 +288,58 @@ socket.on("rate-limited", (data) => {
 });
 
 // ---------- Image Sending ----------
-const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB raw file limit
+
+// বড় ছবি স্বয়ংক্রিয়ভাবে ছোট ও কম্প্রেস করবে (GIF বাদে)
+function compressImage(file, maxWidth = 1440, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+        if (file.type === "image/gif") {
+            // অ্যানিমেটেড GIF হলে কম্প্রেস না করে সরাসরি পাঠাবে
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("Failed to read GIF"));
+            reader.readAsDataURL(file);
+            return;
+        }
+
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // PNG transparency বজায় রাখতে PNG ব্যবহার করবে, নাহলে JPEG
+            const isPng = file.type === "image/png";
+            const dataUrl = isPng
+                ? canvas.toDataURL("image/png")
+                : canvas.toDataURL("image/jpeg", quality);
+
+            resolve(dataUrl);
+        };
+
+        img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error("Invalid image file"));
+        };
+
+        img.src = objectUrl;
+    });
+}
 
 if (imageButton && imageInput) {
     imageButton.addEventListener("click", () => {
@@ -296,7 +347,7 @@ if (imageButton && imageInput) {
         imageInput.click();
     });
 
-    imageInput.addEventListener("change", () => {
+    imageInput.addEventListener("change", async () => {
         const file = imageInput.files[0];
         imageInput.value = "";
         if (!file) return;
@@ -305,22 +356,35 @@ if (imageButton && imageInput) {
             alert("Only image files are allowed.");
             return;
         }
+
         if (file.size > MAX_IMAGE_SIZE) {
-            alert("Image is too large. Maximum size is 2MB.");
+            alert("Image is too large. Maximum size is 10MB.");
             return;
         }
 
-        const reader = new FileReader();
-        reader.onload = () => {
-            const dataUrl = reader.result;
+        try {
+            // ১MB-এর বেশি হলে বা বড় রেজোলিউশন হলে কম্প্রেস করবে, ছোট হলে সরাসরি পাঠাবে
+            let dataUrl;
+            if (file.size > 1024 * 1024 || file.type === "image/gif") {
+                dataUrl = await compressImage(file);
+            } else {
+                dataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(new Error("Failed to read image"));
+                    reader.readAsDataURL(file);
+                });
+            }
+
             if (typeof dataUrl !== "string") return;
 
             const id = generateId("img");
             socket.emit("send-image", { id, dataUrl });
             addImageMessage(dataUrl, "me", new Date().toISOString(), id);
-        };
-        reader.onerror = () => alert("Failed to read image.");
-        reader.readAsDataURL(file);
+        } catch (err) {
+            console.error(err);
+            alert("Failed to process image. Please try another image.");
+        }
     });
 }
 

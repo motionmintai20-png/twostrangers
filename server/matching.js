@@ -224,7 +224,7 @@ function blockUser(socketId, io) {
     disconnectChat(socketId, io);
 }
 
-const MAX_IMAGE_STRING_LENGTH = 3 * 1024 * 1024;
+const MAX_IMAGE_STRING_LENGTH = 10 * 1024 * 1024; // ~10MB base64 string
 
 function sendImage(socket, payload, io) {
     let id, dataUrl;
