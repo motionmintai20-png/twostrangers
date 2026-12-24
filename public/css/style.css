@@ -869,3 +869,151 @@ body.chat-open .chat-input-area {
         padding-right: max(16px, calc((100vw - 900px) / 2));
     }
 }
+/* =========================
+   Compact Input Bar — Next beside Camera
+========================= */
+
+.chat-input-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--card);
+}
+
+/* Camera ও Next পাশাপাশি ছোট বক্স */
+.image-button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.chat-input-area .next-button {
+    height: 40px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 10px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin: 0;
+}
+
+/* মাঝখানের মেসেজ ইনপুট বক্স */
+.chat-input-area input[type="text"] {
+    flex: 1 1 auto;
+    min-width: 0;             /* সবচেয়ে গুরুত্বপূর্ণ — বক্স যেন ছোট হতে পারে */
+    height: 40px;
+    padding: 0 10px;
+    font-size: 13px;
+    border-radius: 10px;
+}
+
+/* Send বাটন */
+#sendMessage {
+    height: 40px;
+    padding: 0 13px;
+    font-size: 12.5px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+/* মোবাইলে আরও একটু কমপ্যাক্ট */
+@media (max-width: 768px) {
+    .chat-input-area {
+        gap: 5px;
+        padding: 8px 8px;
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .image-button {
+        width: 36px;
+        height: 38px;
+        font-size: 15px;
+    }
+
+    .chat-input-area .next-button {
+        height: 38px;
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .chat-input-area input[type="text"] {
+        height: 38px;
+        font-size: 14px; /* iOS-এ zoom আটকাতে */
+        padding: 0 8px;
+    }
+
+    #sendMessage {
+        height: 38px;
+        padding: 0 10px;
+        font-size: 11.5px;
+    }
+}
+
+/* খুব ছোট ফোনের জন্য */
+@media (max-width: 380px) {
+    .image-button {
+        width: 32px;
+        height: 36px;
+        font-size: 14px;
+    }
+
+    .chat-input-area .next-button {
+        height: 36px;
+        padding: 0 6px;
+        font-size: 10px;
+    }
+
+    .chat-input-area input[type="text"] {
+        height: 36px;
+        font-size: 13px;
+        padding: 0 6px;
+    }
+
+    #sendMessage {
+        height: 36px;
+        padding: 0 8px;
+        font-size: 10.5px;
+    }
+}
+/* =========================
+   DeepSeek Blue Camera Button
+========================= */
+
+.image-button {
+    background: linear-gradient(135deg, #4D6BFE, #2b4df7) !important;
+    border: 1px solid rgba(147, 172, 255, 0.55) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(77, 107, 254, 0.4) !important;
+    filter: none !important; /* আগের সবুজ hue-rotate বন্ধ করবে */
+    transition: 0.25s ease;
+}
+
+/* ভেতরের Camera ইমোজিকে পরিষ্কার সাদা/হালকা নীল দেখাতে */
+.image-button {
+    font-size: 17px;
+}
+
+.image-button:hover:not(:disabled) {
+    background: linear-gradient(135deg, #3B82F6, #4D6BFE) !important;
+    border-color: rgba(191, 210, 255, 0.85) !important;
+    box-shadow: 0 6px 18px rgba(77, 107, 254, 0.65) !important;
+    transform: translateY(-2px);
+}
+
+.image-button:active {
+    transform: scale(0.95);
+}
+
+.image-button:disabled {
+    opacity: 0.45;
+    box-shadow: none !important;
+}
