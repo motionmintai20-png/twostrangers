@@ -1216,3 +1216,40 @@ body.chat-open .chat-input-area {
     color: #fff;
     border: none;
 }
+/* =========================
+   Fix Filters 2x2 Grid inside Details
+========================= */
+
+/* details ট্যাগে grid বন্ধ করে normal রাখা হলো */
+.filters-details[open] {
+    display: block !important;
+}
+
+/* ডেস্কটপে ৪টা ফিল্টার ২×২ গ্রিডে */
+@media (min-width: 769px) {
+    .filters-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 14px;
+        align-items: end;
+    }
+
+    .filters-grid .input-group {
+        margin-bottom: 0;
+    }
+}
+
+/* মোবাইলে ১ কলামে */
+@media (max-width: 768px) {
+    .filters-grid {
+        display: block !important;
+    }
+
+    .filters-grid .input-group {
+        margin-bottom: 12px;
+    }
+
+    .filters-grid .input-group:last-child {
+        margin-bottom: 0;
+    }
+}
